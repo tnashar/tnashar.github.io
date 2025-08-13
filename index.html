@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Classroom Interaction System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .role-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .role-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .role-btn.active {
+            background: #4c63d2;
+            box-shadow: 0 4px 15px rgba(76, 99, 210, 0.4);
+        }
+
+        .instructor-panel, .student-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+
+        .instructor-panel.active, .student-panel.active {
+            display: block;
+        }
+
+        .session-management {
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .question-form {
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        input[type="text"], input[type="number"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .correct-answer {
+            margin-bottom: 20px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: #ed8936;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #dd7824;
+            transform: translateY(-2px);
+        }
+
+        .current-question {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            color: white;
+            position: relative;
+        }
+
+        .question-timer {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 25px;
+            font-weight: bold;
+            backdrop-filter: blur(10px);
+        }
+
+        .question-text {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .answer-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .answer-option {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .answer-option:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .answer-option.selected {
+            background: rgba(255, 255, 255, 0.4);
+            border-color: white;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .answer-letter {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .answer-text {
+            font-size: 16px;
+            line-height: 1.4;
+        }
+
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .responses-list {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .response-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .response-item:last-child {
+            border-bottom: none;
+        }
+
+        .student-name {
+            font-weight: 600;
+        }
+
+        .response-answer {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .response-correct {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .response-incorrect {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .waiting-message {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+        }
+
+        .waiting-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .join-form {
+            max-width: 400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .join-form input {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #48bb78;
+            transition: width 1s ease;
+        }
+
+        .question-history {
+            margin-top: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .history-item {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-question {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .history-stats {
+            font-size: 14px;
+            color: #718096;
+        }
+
+        .export-btn {
+            background: #38b2ac;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+
+        .export-btn:hover {
+            background: #319795;
+        }
+
+        @media (max-width: 768px) {
+            .answers-grid, .answer-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .role-selector {
+                flex-direction: column;
+            }
+            
+            .stats-panel {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .question-timer {
+                position: static;
+                margin-bottom: 15px;
+                text-align: center;
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: #48bb78;
+        }
+
+        .notification.error {
+            background: #f56565;
+        }
+
+        .timer-settings {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .timer-input {
+            width: 80px;
+        }
+
+        .live-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #48bb78;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Live Classroom Interaction System</h1>
+            <div class="role-selector">
+                <button class="role-btn active" onclick="switchRole('instructor')">Instructor View</button>
+                <button class="role-btn" onclick="switchRole('student')">Student View</button>
+                <button class="btn btn-warning" onclick="authenticateInstructor()" style="margin-left: auto; padding: 8px 16px; font-size: 14px;">🔒 Enable Student Access</button>
+            </div>
+            <div id="sessionInfo" style="display: none; text-align: center; margin-top: 15px; padding: 15px; background: rgba(102, 126, 234, 0.1); border-radius: 8px;">
+                <span class="live-indicator"></span>
+                <strong>Session Code: <span id="sessionCode"></span></strong>
+                <p style="margin: 5px 0; font-size: 14px;">Students can join at: <strong id="joinUrl">this-url.com</strong></p>
+            </div>
+        </div>
+
+        <!-- Instructor Panel -->
+        <div class="instructor-panel active">
+            <div class="session-management">
+                <h3>Session Management</h3>
+                <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                    <div>
+                        <label for="customSessionCode">Custom Session Code:</label>
+                        <input type="text" id="customSessionCode" placeholder="Enter custom code" style="width: 150px; margin-right: 10px;">
+                    </div>
+                    <button class="btn btn-primary" onclick="setCustomCode()">Set Code</button>
+                    <button class="btn btn-success" onclick="generateNewCode()">Generate New Code</button>
+                    <button class="btn btn-warning" onclick="clearAllData()">Clear All Data</button>
+                    <div style="font-weight: bold; color: #667eea;">
+                        Current Code: <span id="currentSessionDisplay"></span>
+                    </div>
+                </div>
+                <div style="margin-top: 15px; padding: 10px; background: rgba(255, 255, 255, 0.7); border-radius: 8px; font-size: 14px;">
+                    <strong>Share with students:</strong> Tell them to visit this page and use code: <span style="font-weight: bold; color: #667eea;" id="shareCode"></span><br>
+                    <small style="color: #666;">Students can also join without entering a code to access the current active session.</small>
+                </div>
+            </div>
+
+            <div class="question-form">
+                <h2>Create New Question</h2>
+                <form id="questionForm">
+                    <div class="form-group">
+                        <label for="questionText">Question:</label>
+                        <textarea id="questionText" placeholder="Enter your question here..." required></textarea>
+                    </div>
+                    
+                    <div class="timer-settings">
+                        <label for="questionTimer">Timer (seconds):</label>
+                        <input type="number" id="questionTimer" class="timer-input" value="60" min="10" max="300">
+                        <span style="font-size: 14px; color: #718096;">Set to 0 for no timer</span>
+                    </div>
+                    
+                    <div class="answers-grid">
+                        <div class="form-group">
+                            <label for="answerA">Answer A:</label>
+                            <input type="text" id="answerA" placeholder="First option" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="answerB">Answer B:</label>
+                            <input type="text" id="answerB" placeholder="Second option" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="answerC">Answer C:</label>
+                            <input type="text" id="answerC" placeholder="Third option" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="answerD">Answer D:</label>
+                            <input type="text" id="answerD" placeholder="Fourth option" required>
+                        </div>
+                    </div>
+                    
+                    <div class="correct-answer">
+                        <label for="correctAnswer">Correct Answer:</label>
+                        <select id="correctAnswer" required>
+                            <option value="">Select correct answer</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="askReasoning">
+                            <input type="checkbox" id="askReasoning" style="margin-right: 8px;">
+                            Ask students to explain their reasoning
+                        </label>
+                        <small style="display: block; color: #718096; margin-top: 5px;">
+                            Students will be prompted to explain why they chose their answer
+                        </small>
+                    </div>
+                    
+                    <button type="button" class="btn btn-primary" onclick="launchQuestion()">Launch Question</button>
+                    <button type="button" class="btn btn-danger" onclick="endQuestion()">End Question</button>
+                    <button type="button" class="btn btn-warning" onclick="hideQuestionFromStudents()" id="hideBtn">Hide from Students</button>
+                    <button type="button" class="btn btn-warning" onclick="pauseQuestion()" id="pauseBtn" style="display: none;">Pause</button>
+                </form>
+            </div>
+
+            <div class="stats-panel">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalResponses">0</div>
+                    <div class="stat-label">Total Responses</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="correctResponses">0</div>
+                    <div class="stat-label">Correct Answers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="accuracyRate">0%</div>
+                    <div class="stat-label">Accuracy Rate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="connectedStudents">0</div>
+                    <div class="stat-label">Connected Students</div>
+                </div>
+            </div>
+
+            <div class="responses-list">
+                <h3>Live Responses</h3>
+                <div id="responsesList">
+                    <div class="waiting-message">
+                        <div class="waiting-icon">📊</div>
+                        <p>No active question. Create and launch a question to see student responses.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-history">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3>Question History</h3>
+                    <button class="export-btn" onclick="exportData()">Export Results</button>
+                </div>
+                <div id="historyList">
+                    <div class="waiting-message">
+                        <p>No questions asked yet. Your question history will appear here.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Panel -->
+        <div class="student-panel">
+            <div class="join-form" id="joinForm">
+                <h2>Join the Session</h2>
+                <div style="margin-bottom: 15px;">
+                    <label for="sessionCodeInput">Session Code (Optional):</label>
+                    <input type="text" id="sessionCodeInput" placeholder="Enter session code if provided">
+                </div>
+                <input type="text" id="studentName" placeholder="Enter your name" required>
+                <button class="btn btn-success" onclick="joinSession()">Join Session</button>
+                <div style="margin-top: 15px; padding: 15px; background: rgba(72, 187, 120, 0.1); border-radius: 8px; font-size: 14px;">
+                    <strong>No session code?</strong> Just enter your name and join the current active session.<br>
+                    <strong>Have a specific code?</strong> Enter it above to join that particular session.
+                </div>
+            </div>
+
+            <div id="studentSession" style="display: none;">
+                <div id="waitingArea">
+                    <div class="waiting-message">
+                        <div class="waiting-icon">⏳</div>
+                        <h3>Welcome, <span id="displayName"></span>!</h3>
+                        <p>Waiting for the instructor to launch a question...</p>
+                    </div>
+                </div>
+
+                <div id="questionArea" style="display: none;">
+                    <div class="current-question">
+                        <div class="question-timer" id="studentTimer" style="display: none;">
+                            Time: <span id="timeLeft">60</span>s
+                        </div>
+                        <div class="question-text" id="currentQuestion"></div>
+                        <div class="progress-bar" id="timerBar" style="display: none;">
+                            <div class="progress-fill" id="timerFill"></div>
+                        </div>
+                        <div class="answer-options" id="answerOptions"></div>
+                    </div>
+                    
+                    <div id="reasoningSection" style="display: none; margin: 20px 0; padding: 20px; background: rgba(255, 255, 255, 0.1); border-radius: 10px; backdrop-filter: blur(10px);">
+                        <label for="reasoningText" style="display: block; margin-bottom: 10px; color: white; font-weight: 600;">
+                            Please explain why you chose this answer:
+                        </label>
+                        <textarea 
+                            id="reasoningText" 
+                            placeholder="Explain your reasoning here..." 
+                            style="width: 100%; min-height: 80px; padding: 12px; border: 2px solid rgba(255, 255, 255, 0.3); border-radius: 8px; background: rgba(255, 255, 255, 0.9); color: #333; resize: vertical;"
+                        ></textarea>
+                    </div>
+                    
+                    <button class="btn btn-success" id="submitAnswer" onclick="submitAnswer()" disabled>Submit Answer</button>
+                </div>
+
+                <div id="resultArea" style="display: none;">
+                    <div class="waiting-message">
+                        <div class="waiting-icon" id="resultIcon">✅</div>
+                        <h3 id="resultMessage">Great job!</h3>
+                        <div id="correctAnswerInfo" style="margin: 15px 0; padding: 15px; background: rgba(255, 255, 255, 0.1); border-radius: 8px; color: #666;"></div>
+                        <p>Waiting for the next question...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let currentQuestion = null;
+        let studentResponses = [];
+        let connectedStudents = [];
+        let studentName = '';
+        let selectedAnswer = null;
+        let hasAnswered = false;
+        let sessionCode = 'DEMO123';
+        let validSessionCodes = ['DEMO123'];
+        let questionHistory = [];
+        let questionTimer = null;
+        let timeLeft = 0;
+        let questionPaused = false;
+        let questionActive = false; // New flag to control question visibility
+        let studentViewRestricted = true; // New flag to restrict student access
+
+        // Generate a random session code
+        function generateSessionCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = '';
+            for (let i = 0; i < 6; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        // Set custom session code
+        function setCustomCode() {
+            const customCode = document.getElementById('customSessionCode').value.trim().toUpperCase();
+            
+            if (!customCode) {
+                showNotification('Please enter a custom code', 'error');
+                return;
+            }
+            
+            if (customCode.length < 3) {
+                showNotification('Code must be at least 3 characters long', 'error');
+                return;
+            }
+            
+            sessionCode = customCode;
+            // Keep both old and new codes valid for a smoother transition
+            if (!validSessionCodes.includes(customCode)) {
+                validSessionCodes.push(customCode);
+            }
+            
+            updateSessionDisplay();
+            showNotification('Custom session code set! Students can now use this code.', 'success');
+            
+            document.getElementById('customSessionCode').value = '';
+        }
+
+        // Generate new random code
+        function generateNewCode() {
+            const newCode = generateSessionCode();
+            sessionCode = newCode;
+            // Add to valid codes rather than replacing entirely
+            if (!validSessionCodes.includes(newCode)) {
+                validSessionCodes.push(newCode);
+            }
+            updateSessionDisplay();
+            showNotification('New session code generated! Students can now use this code.', 'success');
+        }
+
+        // Clear all data
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all data? This will reset the session and remove all question history.')) {
+                studentResponses = [];
+                connectedStudents = [];
+                questionHistory = [];
+                currentQuestion = null;
+                
+                if (questionTimer) {
+                    clearInterval(questionTimer);
+                    questionTimer = null;
+                }
+                
+                updateStats();
+                updateHistoryDisplay();
+                document.getElementById('responsesList').innerHTML = '<div class="waiting-message"><div class="waiting-icon">📊</div><p>All data cleared. Create a new question to start.</p></div>';
+                showNotification('All data cleared successfully!', 'success');
+            }
+        }
+
+        // Update session display
+        function updateSessionDisplay() {
+            document.getElementById('currentSessionDisplay').textContent = sessionCode;
+            document.getElementById('shareCode').textContent = sessionCode;
+            document.getElementById('sessionCode').textContent = sessionCode;
+        }
+
+        // Initialize session
+        function initializeSession() {
+            updateSessionDisplay();
+            document.getElementById('joinUrl').textContent = window.location.hostname || 'your-app-url.com';
+            document.getElementById('sessionInfo').style.display = 'block';
+            
+            // Make sure the default session code is properly displayed
+            console.log('Initializing with session code:', sessionCode);
+        }
+
+        // Role Management
+        
+function switchRole(role) {
+            // Clear active classes from buttons
+            document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+
+            // When switching to instructor, require authentication
+            if (role === 'instructor') {
+                if (!isInstructorAuthenticated()) {
+                    if (!authenticateInstructor()) {
+                        // Failed authentication – keep student view active
+                        const studentBtn = document.querySelector('.role-btn[onclick*="student"]');
+                        if (studentBtn) studentBtn.classList.add('active');
+                        document.querySelector('.student-panel').classList.add('active');
+                        document.querySelector('.instructor-panel').classList.remove('active');
+                        return;
+                    }
+                }
+            }
+
+            // Prevent switching to student view while access is restricted (unless authenticated)
+            if (role === 'student' && studentViewRestricted && !isInstructorAuthenticated()) {
+                showNotification('Student view is currently restricted. Please wait for instructor to allow access.', 'error');
+                const instructorBtn = document.querySelector('.role-btn[onclick*="instructor"]');
+                if (instructorBtn) instructorBtn.classList.add('active');
+                document.querySelector('.instructor-panel').classList.add('active');
+                return;
+            }
+
+            // Activate the selected role panel
+            const targetBtn = document.querySelector(`.role-btn[onclick*="${role}"]`);
+            if (targetBtn) targetBtn.classList.add('active');
+
+            document.querySelectorAll('.instructor-panel, .student-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            const panel = document.querySelector(`.${role}-panel`);
+            if (panel) panel.classList.add('active');
+        }
+
+
+        // Check if user has instructor authentication (simple method)
+        function isInstructorAuthenticated() {
+            // Simple check - in a real app, this would be more secure
+            return sessionStorage.getItem('instructorAuth') === 'authenticated';
+        }
+
+        // Instructor authentication
+        function authenticateInstructor() {
+            // Simple password check - in production, use proper authentication
+            const password = prompt('Enter instructor password:');
+            if (password === 'teacher123') { // Change this password!
+                sessionStorage.setItem('instructorAuth', 'authenticated');
+                studentViewRestricted = false;
+                showNotification('Instructor authenticated. Student access enabled.', 'success');
+                return true;
+            } else {
+                showNotification('Incorrect password.', 'error');
+                return false;
+            }
+        }
+
+        // Timer functions
+        function startTimer(duration) {
+            if (duration <= 0) return;
+            
+            timeLeft = duration;
+            document.getElementById('studentTimer').style.display = 'block';
+            document.getElementById('timerBar').style.display = 'block';
+            
+            questionTimer = setInterval(() => {
+                if (questionPaused) return;
+                
+                timeLeft--;
+                document.getElementById('timeLeft').textContent = timeLeft;
+                
+                const progress = ((duration - timeLeft) / duration) * 100;
+                document.getElementById('timerFill').style.width = progress + '%';
+                
+                if (timeLeft <= 10) {
+                    document.getElementById('studentTimer').style.color = '#f56565';
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(questionTimer);
+                    if (!hasAnswered) {
+                        autoSubmitAnswer();
+                    }
+                }
+            }, 1000);
+        }
+
+        function pauseQuestion() {
+            questionPaused = !questionPaused;
+            document.getElementById('pauseBtn').textContent = questionPaused ? 'Resume' : 'Pause';
+            showNotification(questionPaused ? 'Question paused' : 'Question resumed', 'success');
+        }
+
+        function autoSubmitAnswer() {
+            showNotification('Time expired! Your response has been recorded.', 'error');
+            
+            if (selectedAnswer) {
+                submitAnswer();
+            } else {
+                // Submit empty answer
+                const response = {
+                    studentName: studentName,
+                    answer: null,
+                    reasoning: '',
+                    timestamp: new Date().toISOString(),
+                    correct: false,
+                    timedOut: true
+                };
+                
+                studentResponses.push(response);
+                hasAnswered = true;
+                showResult(false, true);
+                updateStats();
+            }
+        }
+
+        // Instructor Functions
+        function launchQuestion() {
+            const questionText = document.getElementById('questionText').value.trim();
+            const answerA = document.getElementById('answerA').value.trim();
+            const answerB = document.getElementById('answerB').value.trim();
+            const answerC = document.getElementById('answerC').value.trim();
+            const answerD = document.getElementById('answerD').value.trim();
+            const correctAnswer = document.getElementById('correctAnswer').value;
+            const timerDuration = parseInt(document.getElementById('questionTimer').value) || 0;
+
+            if (!questionText || !answerA || !answerB || !answerC || !answerD || !correctAnswer) {
+                showNotification('Please fill in all fields before launching the question', 'error');
+                return;
+            }
+
+            const questionData = {
+                text: questionText,
+                answers: {
+                    A: answerA,
+                    B: answerB,
+                    C: answerC,
+                    D: answerD
+                },
+                correct: correctAnswer,
+                askReasoning: document.getElementById('askReasoning').checked,
+                timer: timerDuration,
+                timestamp: new Date().toISOString(),
+                id: Date.now()
+            };
+
+            currentQuestion = questionData;
+            questionActive = true; // Enable question visibility
+            studentResponses = [];
+            hasAnswered = false;
+            questionPaused = false;
+            
+            document.getElementById('pauseBtn').style.display = timerDuration > 0 ? 'inline-block' : 'none';
+            
+            // Update instructor view
+            updateStats();
+            document.getElementById('responsesList').innerHTML = '<div class="waiting-message"><div class="waiting-icon">⏳</div><p>Question launched! Waiting for student responses...</p></div>';
+            
+            // Show question to students only when active
+            displayQuestionForStudents();
+            
+            // Start timer if specified
+            if (timerDuration > 0) {
+                startTimer(timerDuration);
+            }
+            
+            showNotification('Question launched successfully! Students can now see it.', 'success');
+        }
+
+        function endQuestion() {
+            if (!currentQuestion) {
+                showNotification('No active question to end', 'error');
+                return;
+            }
+
+            // Save to history
+            const questionResult = {
+                ...currentQuestion,
+                responses: [...studentResponses],
+                endTime: new Date().toISOString(),
+                totalResponses: studentResponses.length,
+                correctResponses: studentResponses.filter(r => r.answer === currentQuestion.correct).length
+            };
+            
+            questionHistory.push(questionResult);
+            updateHistoryDisplay();
+
+            // Clear timer
+            if (questionTimer) {
+                clearInterval(questionTimer);
+                questionTimer = null;
+            }
+
+            // Hide question from students
+            questionActive = false;
+            currentQuestion = null;
+            questionPaused = false;
+            document.getElementById('pauseBtn').style.display = 'none';
+            document.getElementById('responsesList').innerHTML = '<div class="waiting-message"><div class="waiting-icon">📊</div><p>Question ended. Create a new question to continue.</p></div>';
+            
+            // Hide question from student view immediately
+            hideQuestionFromStudents();
+            
+            showNotification('Question ended and hidden from students', 'success');
+            document.getElementById('questionForm').reset();
+            document.getElementById('questionTimer').value = '60';
+        }
+
+        function hideQuestionFromStudents() {
+            // Hide question from student view
+            document.getElementById('questionArea').style.display = 'none';
+            document.getElementById('resultArea').style.display = 'none';
+            document.getElementById('waitingArea').style.display = 'block';
+        }
+
+        
+function updateStats() {
+    const total = studentResponses.length;
+    const correct = studentResponses.filter(r => r.answer === currentQuestion?.correct).length;
+    const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+    document.getElementById('totalResponses').textContent = total;
+    document.getElementById('accuracyRate').textContent = accuracy + '%';
+    document.getElementById('connectedStudents').textContent = connectedStudents.length;
+
+    // Lock correctResponses unless instructor is authenticated
+    if (isInstructorAuthenticated()) {
+        document.getElementById('correctResponses').textContent = correct;
+    } else {
+        document.getElementById('correctResponses').textContent = 'Locked';
+    }
+
+    // Update responses list - only visible to authenticated instructor
+    const responsesList = document.getElementById('responsesList');
+    if (total === 0) {
+        responsesList.innerHTML = '<div class="waiting-message"><div class="waiting-icon">📊</div><p>No responses yet.</p></div>';
+        return;
+    }
+
+    if (!isInstructorAuthenticated()) {
+        responsesList.innerHTML = '<p style="color:#f56565; padding: 15px;">Responses are locked. Please log in as instructor to view details.</p>';
+        return;
+    }
+
+    responsesList.innerHTML = '<h3>Live Responses</h3>' + 
+        studentResponses.map(response => {
+            const isCorrect = response.answer === currentQuestion?.correct;
+            const answerDisplay = response.answer || (response.timedOut ? 'Timed Out' : 'No Answer');
+            return `
+                <div class="response-item" style="flex-direction: column; align-items: stretch; padding: 15px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span class="student-name">${response.studentName}</span>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            ${response.timedOut ? '<span style="color: #ed8936; font-size: 12px;">TIMED OUT</span>' : ''}
+                            <span class="response-answer ${isCorrect ? 'response-correct' : 'response-incorrect'}">
+                                ${answerDisplay} - ${isCorrect ? 'Correct' : 'Incorrect'}
+                            </span>
+                        </div>
+                    </div>
+                    ${response.reasoning ? `
+                        <div style="background: rgba(0,0,0,0.05); padding: 10px; border-radius: 6px; font-size: 14px; border-left: 3px solid #667eea;">
+                            <strong>Reasoning:</strong> ${response.reasoning}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+}
+
+
+        function updateHistoryDisplay() {
+            const historyList = document.getElementById('historyList');
+            
+            if (questionHistory.length === 0) {
+                historyList.innerHTML = '<div class="waiting-message"><p>No questions asked yet. Your question history will appear here.</p></div>';
+                return;
+            }
+
+            historyList.innerHTML = questionHistory.map((item, index) => {
+                const accuracy = item.totalResponses > 0 ? Math.round((item.correctResponses / item.totalResponses) * 100) : 0;
+                return `
+                    <div class="history-item">
+                        <div>
+                            <div class="history-question">${item.text.substring(0, 80)}${item.text.length > 80 ? '...' : ''}</div>
+                            <div class="history-stats">
+                                ${item.totalResponses} responses • ${accuracy}% accuracy • Correct: ${item.correct}
+                                ${item.timer > 0 ? ` • ${item.timer}s timer` : ''}
+                            </div>
+                        </div>
+                        <button class="export-btn" onclick="exportSingleQuestion(${index})">Export</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportData() {
+            if (questionHistory.length === 0) {
+                showNotification('No data to export', 'error');
+                return;
+            }
+
+            const data = {
+                sessionCode: sessionCode,
+                exportTime: new Date().toISOString(),
+                totalQuestions: questionHistory.length,
+                questionHistory: questionHistory
+            };
+
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `classroom_session_${sessionCode}_${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showNotification('Session data exported successfully!', 'success');
+        }
+
+        function exportSingleQuestion(index) {
+            const question = questionHistory[index];
+            if (!question) return;
+
+            const data = {
+                question: question.text,
+                answers: question.answers,
+                correctAnswer: question.correct,
+                responses: question.responses,
+                stats: {
+                    totalResponses: question.totalResponses,
+                    correctResponses: question.correctResponses,
+                    accuracy: question.totalResponses > 0 ? Math.round((question.correctResponses / question.totalResponses) * 100) : 0
+                },
+                timestamp: question.timestamp
+            };
+
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `question_${index + 1}_${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        // Student Functions
+        function joinSession() {
+            const nameInput = document.getElementById('studentName');
+            const sessionCodeInput = document.getElementById('sessionCodeInput');
+            
+            if (!nameInput.value.trim()) {
+                showNotification('Please enter your name', 'error');
+                return;
+            }
+
+            const enteredCode = sessionCodeInput.value.trim().toUpperCase();
+            
+            // Allow joining with any valid session code OR the current active session code
+            // If no code is entered, use the current session code
+            let targetSessionCode = sessionCode; // Default to current session
+            
+            if (enteredCode) {
+                // If a code was entered, validate it
+                if (validSessionCodes.includes(enteredCode)) {
+                    targetSessionCode = enteredCode;
+                } else if (enteredCode === sessionCode) {
+                    targetSessionCode = enteredCode;
+                } else {
+                    showNotification('Invalid session code. Please check with your instructor.', 'error');
+                    return;
+                }
+            }
+
+            studentName = nameInput.value.trim();
+            
+            // Check if student already exists in any session
+            const existingStudent = connectedStudents.find(s => s.name === studentName);
+            if (existingStudent) {
+                showNotification('A student with this name is already connected. Please use a different name.', 'error');
+                return;
+            }
+            
+            connectedStudents.push({ 
+                name: studentName, 
+                joinedAt: new Date(), 
+                sessionCode: targetSessionCode 
+            });
+            
+            document.getElementById('joinForm').style.display = 'none';
+            document.getElementById('studentSession').style.display = 'block';
+            document.getElementById('displayName').textContent = studentName;
+            
+            updateStats();
+            showNotification(`Successfully joined session: ${targetSessionCode}!`, 'success');
+        }
+
+        function displayQuestionForStudents() {
+            // Only display question if it's actively launched
+            if (!currentQuestion || !questionActive) {
+                hideQuestionFromStudents();
+                return;
+            }
+
+            document.getElementById('waitingArea').style.display = 'none';
+            document.getElementById('resultArea').style.display = 'none';
+            document.getElementById('questionArea').style.display = 'block';
+
+            document.getElementById('currentQuestion').textContent = currentQuestion.text;
+            
+            // Reset timer display
+            document.getElementById('studentTimer').style.display = 'none';
+            document.getElementById('studentTimer').style.color = 'white';
+            document.getElementById('timerBar').style.display = 'none';
+            document.getElementById('timerFill').style.width = '0%';
+            
+            const optionsContainer = document.getElementById('answerOptions');
+            optionsContainer.innerHTML = '';
+            
+            Object.keys(currentQuestion.answers).forEach(letter => {
+                const option = document.createElement('div');
+                option.className = 'answer-option';
+                option.onclick = () => selectAnswer(letter);
+                option.innerHTML = `
+                    <div class="answer-letter">${letter}</div>
+                    <div class="answer-text">${currentQuestion.answers[letter]}</div>
+                `;
+                optionsContainer.appendChild(option);
+            });
+
+            // Show/hide reasoning section
+            const reasoningSection = document.getElementById('reasoningSection');
+            if (currentQuestion.askReasoning) {
+                reasoningSection.style.display = 'block';
+                document.getElementById('reasoningText').value = '';
+            } else {
+                reasoningSection.style.display = 'none';
+            }
+
+            selectedAnswer = null;
+            hasAnswered = false;
+            document.getElementById('submitAnswer').disabled = true;
+        }
+
+        function selectAnswer(letter) {
+            if (hasAnswered) return;
+            
+            document.querySelectorAll('.answer-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            event.currentTarget.classList.add('selected');
+            selectedAnswer = letter;
+            document.getElementById('submitAnswer').disabled = false;
+        }
+
+        function submitAnswer() {
+            if (!selectedAnswer || hasAnswered) return;
+
+            let reasoning = '';
+            if (currentQuestion.askReasoning) {
+                reasoning = document.getElementById('reasoningText').value.trim();
+                if (!reasoning) {
+                    showNotification('Please explain your reasoning before submitting', 'error');
+                    return;
+                }
+            }
+
+            const response = {
+                studentName: studentName,
+                answer: selectedAnswer,
+                reasoning: reasoning,
+                timestamp: new Date().toISOString(),
+                correct: selectedAnswer === currentQuestion.correct,
+                timedOut: false
+            };
+
+            studentResponses.push(response);
+            hasAnswered = true;
+
+            // Clear timer
+            if (questionTimer) {
+                clearInterval(questionTimer);
+                questionTimer = null;
+            }
+
+            // Show neutral result (don't reveal if answer was correct/incorrect)
+            showResult(response.correct, false);
+            updateStats();
+            showNotification('Answer submitted successfully!', 'success');
+        }
+
+        function showResult(isCorrect, timedOut) {
+            document.getElementById('questionArea').style.display = 'none';
+            document.getElementById('resultArea').style.display = 'block';
+            
+            const resultIcon = document.getElementById('resultIcon');
+            const resultMessage = document.getElementById('resultMessage');
+            const correctAnswerInfo = document.getElementById('correctAnswerInfo');
+            
+            if (timedOut) {
+                resultIcon.textContent = '⏰';
+                resultMessage.textContent = 'Time expired! Your response has been recorded.';
+            } else if (isCorrect) {
+                resultIcon.textContent = '✅';
+                resultMessage.textContent = 'Response submitted successfully!';
+            } else {
+                resultIcon.textContent = '📝';
+                resultMessage.textContent = 'Response submitted successfully!';
+            }
+            
+            // Hide correct answer information from students
+            correctAnswerInfo.innerHTML = `
+                <strong>Thank you for your response!</strong><br>
+                <small>The instructor will review all answers and provide feedback if needed.</small>
+            `;
+        }
+
+        // Utility Functions
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.classList.add('show'), 100);
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => document.body.removeChild(notification), 300);
+            }, 3000);
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSession();
+            
+            // Simulate some connected students for demo
+            connectedStudents = [
+                { name: 'Alice Johnson', joinedAt: new Date() },
+                { name: 'Bob Smith', joinedAt: new Date() },
+                { name: 'Carol Davis', joinedAt: new Date() }
+            ];
+            updateStats();
+        });
+    </script>
+</body>
+</html>
